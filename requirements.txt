@@ -1,0 +1,4 @@
+flask>=3
+# solo per scarica_immagini.py
+pillow>=10
+numpy

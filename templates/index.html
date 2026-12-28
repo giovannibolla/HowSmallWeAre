@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viaggio cosmico: dal confine dell'universo alla Terra</title>
+<meta name="description" content="Uno zoom continuo dal confine dell'universo osservabile fino alla Terra.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='none' stroke='%23ffd873' stroke-width='2'/><circle cx='16' cy='16' r='4' fill='%23ffd873'/></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}?v={{ v }}">
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<div id="velo" aria-hidden="true"></div>
+<div id="indicatori"></div>
+
+<section id="scheda" aria-live="polite">
+  <h1 id="nome"></h1>
+  <p id="testo"></p>
+  <p id="nota"></p>
+  <p id="origine"><span id="tipo"></span> <span id="crediti"></span></p>
+  <a id="wiki" target="_blank" rel="noopener">Leggi la voce di Wikipedia</a>
+  <button id="ritorno" type="button" hidden></button>
+</section>
+
+<dl id="curiosita">
+  <div><dt>Stai guardando uno spazio largo</dt><dd id="s-largo"></dd></div>
+  <div><dt id="s-quale">Questo è uno spazio</dt><dd id="s-volte"></dd></div>
+  <div><dt>Distanza dalla Terra</dt><dd id="s-lontano"></dd></div>
+  <div><dt>In questa scala la Terra è</dt><dd id="s-terra"></dd></div>
+</dl>
+
+<aside id="proporzioni" aria-label="Barra delle proporzioni">
+  <div id="pr-corpo">
+    <canvas id="pr-tela" aria-hidden="true"></canvas>
+    <div id="pr-nomi"></div>
+  </div>
+  <p id="pr-legenda">Grandezza dell'oggetto osservato</p>
+</aside>
+
+<aside id="enciclopedia" aria-label="Voce di Wikipedia" hidden>
+  <header>
+    <button id="e-indietro" type="button" hidden>Indietro</button>
+    <a id="e-apri" target="_blank" rel="noopener">Apri su Wikipedia</a>
+    <button id="e-chiudi" type="button">Chiudi</button>
+  </header>
+  <article id="e-voce" tabindex="-1"></article>
+</aside>
+
+<p id="avviso" role="status" hidden></p>
+<div id="caricamento" role="status">Carico le immagini…</div>
+
+<div id="p-quadranti" class="pannello" hidden>
+  <h2>Salta a un quadrante</h2>
+  <input id="cerca" type="search" placeholder="Cerca nell'elenco" aria-label="Cerca nell'elenco" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  <p id="cerca-esito" role="status"></p>
+  <ol id="elenco"></ol>
+</div>
+
+<div id="p-indicatori" class="pannello" hidden>
+  <h2>Che cosa mostrare</h2>
+  <label><input type="checkbox" data-mostra="prossima" checked> Prossima tappa</label>
+  <label><input type="checkbox" data-mostra="deviazioni" checked> Deviazioni</label>
+  <label><input type="checkbox" data-mostra="scheda" checked> Descrizione</label>
+  <label><input type="checkbox" data-mostra="scala" checked> Misure</label>
+  <label><input type="checkbox" data-mostra="proporzioni"> Barra delle proporzioni</label>
+</div>
+
+<div id="maniglia" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1 6.5 6 1.5l5 5"/></svg></div>
+<nav id="barra" aria-label="Comandi">
+  <button id="b-quadranti" type="button" aria-expanded="false" aria-controls="p-quadranti">
+    <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5"/></svg><span id="qui">Quadranti</span>
+  </button>
+  <button id="b-quiz" type="button">Quiz</button>
+  <div id="destra">
+    <label class="leva"><input id="tutti" type="checkbox" checked><span>Indicatori</span></label>
+    <button id="b-indicatori" type="button" aria-expanded="false" aria-controls="p-indicatori" aria-label="Scegli quali indicatori mostrare">
+      <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5"/></svg>
+    </button>
+    <button id="b-fissa" type="button" aria-pressed="false" aria-label="Tieni fissa la barra" title="Tieni fissa la barra">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5M6.5 1.5v5L4 9.5h8L9.5 6.5v-5M8 9.5v5"/></svg>
+    </button>
+  </div>
+</nav>
+
+<dialog id="quiz" aria-labelledby="q-domanda">
+  <header><span id="q-stato"></span><button id="q-chiudi" type="button">Chiudi</button></header>
+  <h2 id="q-domanda" tabindex="-1"></h2>
+  <div id="q-opzioni"></div>
+  <div id="q-esito" aria-live="polite"></div>
+  <button id="q-avanti" type="button" hidden></button>
+</dialog>
+
+<noscript>Questa pagina ha bisogno di JavaScript.</noscript>
+<script src="{{ url_for('static', filename='app.js') }}?v={{ v }}"></script>
+</body>
+</html>

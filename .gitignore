@@ -1,0 +1,8 @@
+# Si ricreano da soli: originali scaricati da Commons e voci di Wikipedia salvate
+_originali/
+_voci/
+
+__pycache__/
+*.pyc
+.venv/
+.claude/
