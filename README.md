@@ -40,4 +40,15 @@ Si leggono nel pannello di sinistra. Il server le scarica da it.wikipedia.org la
 - `dati/immagini.json` e `dati/ritagli.json`: file di Wikimedia Commons e ritagli
 - `dati/crediti.json`: autori e licenze, generato dallo scaricatore
 
-Molte immagini sono CC BY o CC BY-SA: se pubblichi l'app mantieni i crediti, che compaiono in ogni tappa.
+## Licenza
+
+Codice, testi e domande del quiz sono di giovannibolla, con licenza [Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.it). Puoi usarli, modificarli e ridistribuirli liberamente, anche a scopo commerciale, se citi l'autore, metti il link alla licenza e segnali le modifiche. Per esempio:
+
+> Basato su [SpaceExploration](https://github.com/giovannibolla/SpaceExploration) di giovannibolla, CC BY 4.0
+
+Il testo completo è in [LICENSE](LICENSE).
+
+**Fanno eccezione le immagini e le voci di Wikipedia**, che restano dei rispettivi autori:
+
+- **Immagini** (`static/img`): vengono da Wikimedia Commons, ognuna con la sua licenza: pubblico dominio, CC0, CC BY o CC BY-SA. Autore, licenza e pagina di origine sono in `dati/crediti.json` e compaiono in ogni tappa. Molte sono state ritagliate o ritoccate. Se pubblichi l'app, mantieni questi crediti; le versioni modificate delle immagini CC BY-SA vanno condivise con la stessa licenza.
+- **Voci di Wikipedia**: l'app le scarica da it.wikipedia.org, con licenza CC BY-SA 4.0.
