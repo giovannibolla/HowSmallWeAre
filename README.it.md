@@ -1,5 +1,7 @@
 # HowSmallWeAre
 
+[English](README.md)
+
 Uno zoom continuo dal confine dell'universo osservabile alla Terra: 17 tappe e 64 deviazioni tra galassie, nebulose, pianeti, lune, sonde e satelliti.
 
 ![Il punto di partenza: l'universo osservabile, con gli indicatori delle prossime mete e la barra delle proporzioni](schermate/universo.jpg)
@@ -52,7 +54,7 @@ Si leggono nel pannello di sinistra. Il server le scarica da it.wikipedia.org la
 
 Codice, testi e domande del quiz sono di giovannibolla, con licenza [Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.it). Puoi usarli, modificarli e ridistribuirli liberamente, anche a scopo commerciale, se citi l'autore, metti il link alla licenza e segnali le modifiche. Per esempio:
 
-> Basato su [SpaceExploration](https://github.com/giovannibolla/SpaceExploration) di giovannibolla, CC BY 4.0
+> Basato su [HowSmallWeAre](https://github.com/giovannibolla/HowSmallWeAre) di giovannibolla, CC BY 4.0
 
 Il testo completo è in [LICENSE](LICENSE).
 
