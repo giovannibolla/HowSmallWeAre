@@ -2,6 +2,14 @@
 
 Uno zoom continuo dal confine dell'universo osservabile alla Terra: 17 tappe e 64 deviazioni tra galassie, nebulose, pianeti, lune, sonde e satelliti.
 
+![Il punto di partenza: l'universo osservabile, con gli indicatori delle prossime mete e la barra delle proporzioni](schermate/universo.jpg)
+
+| | |
+|---|---|
+| ![Via Lattea](schermate/via-lattea.jpg)<br>La Via Lattea, 650.000 volte più piccola dell'intero universo | ![Sistema solare esterno](schermate/sistema-solare.jpg)<br>Il Sistema solare esterno, con le sue deviazioni |
+| ![Saturno](schermate/saturno.jpg)<br>Saturno, fotografato dalla sonda Cassini | ![Terra](schermate/terra.jpg)<br>L'arrivo: la Terra, con i satelliti da visitare |
+| ![Quiz](schermate/quiz.jpg)<br>Il quiz, sulla Nebulosa della Carena | ![Voce di Wikipedia](schermate/wikipedia.jpg)<br>La voce di Wikipedia accanto all'immagine |
+
 ## Avvio
 
     pip install -r requirements.txt
@@ -52,3 +60,4 @@ Il testo completo è in [LICENSE](LICENSE).
 
 - **Immagini** (`static/img`): vengono da Wikimedia Commons, ognuna con la sua licenza: pubblico dominio, CC0, CC BY o CC BY-SA. Autore, licenza e pagina di origine sono in `dati/crediti.json` e compaiono in ogni tappa. Molte sono state ritagliate o ritoccate. Se pubblichi l'app, mantieni questi crediti; le versioni modificate delle immagini CC BY-SA vanno condivise con la stessa licenza.
 - **Voci di Wikipedia**: l'app le scarica da it.wikipedia.org, con licenza CC BY-SA 4.0.
+- **Schermate** (`schermate`): le immagini e il testo della voce "Saturno (astronomia)" che vi compaiono mantengono le stesse licenze.
