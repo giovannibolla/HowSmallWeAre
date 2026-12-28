@@ -1,4 +1,4 @@
-# Viaggio cosmico
+# HowSmallWeAre
 
 Uno zoom continuo dal confine dell'universo osservabile alla Terra: 17 tappe e 64 deviazioni tra galassie, nebulose, pianeti, lune, sonde e satelliti.
 
