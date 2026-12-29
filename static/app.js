@@ -36,7 +36,7 @@ function carica(n) {
   if (n.tex) { usa(n); return Promise.resolve(n); }
   if (!n.attesa) {
     const g = generazione;
-    n.attesa = fetch(`/static/img/${n.id}.jpg?v=${n.v}`)
+    n.attesa = fetch(`static/img/${n.id}.jpg`)
       .then((r) => { if (!r.ok) throw new Error(); return r.blob(); })
       .then((b) => createImageBitmap(b))
       .then((im) => {
@@ -526,22 +526,37 @@ async function apriVoce(titolo, daCapo = false) {
   if (!enc.aperta) { enc.aperta = true; $("#enciclopedia").hidden = false; document.body.classList.add("voce"); if (innerWidth < 820) chiudiPannelli(); }
   await caricaVoce(titolo);
 }
+const lette = new Map();                            // voci già aperte: tornare indietro è immediato
+/* Il testo di una voce di Wikipedia in italiano. componiVoce lo ripulisce prima di mostrarlo. */
+async function prendiVoce(titolo) {
+  if (lette.has(titolo)) return lette.get(titolo);
+  const q = new URLSearchParams({ action: "parse", page: titolo, redirects: 1, mobileformat: 1, prop: "text", disableeditsection: 1,
+    format: "json", formatversion: 2, origin: "*", maxage: 86400, smaxage: 86400 });
+  let r, d;
+  try { r = await fetch("https://it.wikipedia.org/w/api.php?" + q, { referrerPolicy: "no-referrer", signal: AbortSignal.timeout?.(20000) }); }
+  catch { throw new Error("Non riesco a raggiungere Wikipedia. Controlla la connessione."); }
+  if (r.status === 429) throw new Error("Wikipedia chiede di aspettare qualche secondo.");
+  if (!r.ok) throw new Error(`Wikipedia ha risposto con un errore (${r.status}).`);
+  try { d = await r.json(); } catch { throw new Error("La risposta di Wikipedia si è interrotta."); }
+  if (!d.parse) throw new Error("Questa voce non esiste su Wikipedia in italiano.");
+  const voce = { titolo: d.parse.title, html: d.parse.text };
+  lette.set(titolo, voce);
+  return voce;
+}
 async function caricaVoce(titolo, scorri = 0) {
   enc.ora = titolo;
   const v = $("#e-voce"), stato = (...x) => { const p = document.createElement("p"); p.className = "stato"; p.append(...x); v.replaceChildren(p); };
   $("#e-indietro").hidden = !enc.storia.length; $("#e-apri").href = urlVoce(titolo);
   const lento = setTimeout(() => stato("Apro la voce…"), 150);
   try {
-    const r = await fetch("/api/voce?titolo=" + encodeURIComponent(titolo));
-    const d = await r.json().catch(() => ({ errore: "Il server non risponde. Controlla che app.py sia ancora in esecuzione." }));
+    const d = await prendiVoce(titolo);
     if (titolo !== enc.ora) return;
-    if (!r.ok) throw new Error(d.errore);
     componiVoce(v, d); v.scrollTop = scorri;
   } catch (e) {
     if (titolo !== enc.ora) return;
     clearTimeout(lento);
     const b = document.createElement("button"); b.type = "button"; b.textContent = "Riprova"; b.onclick = () => caricaVoce(titolo);
-    stato(e instanceof TypeError ? "Il server non risponde. Controlla che app.py sia ancora in esecuzione." : e.message, b);
+    stato(e.message, b);
   } finally { clearTimeout(lento); }
 }
 function chiudiVoce() {
@@ -773,7 +788,7 @@ function creaElenco() {
     const li = document.createElement("li"), b = document.createElement("button"), im = document.createElement("img"), s = document.createElement("span"), d = document.createElement("small");
     if (liv) li.className = "deviazione" + (liv > 1 ? " due" : "");
     b.type = "button"; b.dataset.id = n.id;
-    im.src = `/static/img/mini/${n.id}.jpg?v=${n.v}`; im.alt = ""; im.loading = "lazy";
+    im.src = `static/img/mini/${n.id}.jpg`; im.alt = ""; im.loading = "lazy";
     d.textContent = distanza(n.larghezza);
     s.append(n.nome, d); b.append(im, s); li.append(b); ol.append(li); elenco.push({ li, b, n, nome: semplice(n.nome) });
     b.onclick = () => { if (innerWidth < 820) chiudiPannelli(); viaggia(n); };
@@ -806,20 +821,40 @@ $("#tutti").onchange = (e) => {
 /* ---------- quiz ---------- */
 const quiz = { domande: [], i: 0, punti: 0 };
 const esito = (...x) => $("#q-esito").replaceChildren(...x);
-async function chiedi(url, opzioni) {
-  const r = await fetch(url, opzioni);
-  if (!r.ok) throw new Error("Il server non risponde (" + r.status + ").");
+const PER_PARTITA = 10;
+const leggiDati = async (nome) => {
+  let r;
+  try { r = await fetch(`dati/${nome}.json`); } catch { /* gestito sotto */ }
+  if (!r?.ok) throw new Error("Non riesco a leggere i dati. Controlla la connessione.");
   return r.json();
+};
+function mescola(a) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* Dieci domande: prima quelle sulla tappa (e sulle sue vicine), poi quelle generali. Nel file la prima opzione è quella giusta. */
+function scegliDomande(tutte, tappa) {
+  const qui = new Set([tappa, tappa.genitore, ...tappa.figli]);
+  const mazzo = mescola(tutte).map((d) => ({ ...d, tappa: per.get(d.t) }));
+  const precise = mazzo.filter((d) => d.tappa === tappa);
+  const vicine = mazzo.filter((d) => d.tappa && d.tappa !== tappa && qui.has(d.tappa));
+  const altre = mazzo.filter((d) => !d.tappa || !qui.has(d.tappa));
+  const scelte = [...precise, ...vicine].slice(0, PER_PARTITA / 2);
+  scelte.push(...altre.slice(0, PER_PARTITA - scelte.length));
+  return scelte.map((d) => ({ domanda: d.d, argomento: d.tappa ? d.tappa.nome : "Universo in generale", spiegazione: d.s,
+    fonte: "https://it.wikipedia.org/wiki/" + d.w, opzioni: mescola(d.o.map((testo, i) => ({ testo, giusta: !i }))) }));
 }
 async function iniziaQuiz() {
   chiudiPannelli();
   if (!$("#quiz").open) $("#quiz").showModal();
   try {
-    Object.assign(quiz, { domande: await chiedi("/api/quiz?tappa=" + encodeURIComponent(tappaOra().id)), i: 0, punti: 0 });
+    quiz.tutte ||= await leggiDati("quiz");
+    Object.assign(quiz, { domande: scegliDomande(quiz.tutte, tappaOra()), i: 0, punti: 0 });
     mostraDomanda();
   } catch (e) {
     $("#q-stato").textContent = ""; $("#q-domanda").textContent = "Non riesco a caricare il quiz"; $("#q-opzioni").textContent = "";
-    esito(e.message + " Controlla che app.py sia ancora in esecuzione.");
+    esito(e.message);
     bottoneAvanti("Riprova", iniziaQuiz);
   }
 }
@@ -829,21 +864,20 @@ function mostraDomanda() {
   $("#q-stato").textContent = `Domanda ${quiz.i + 1} di ${quiz.domande.length}: ${q.argomento}. Punti: ${quiz.punti}`;
   $("#q-domanda").textContent = q.domanda; esito(); $("#q-avanti").hidden = true;
   $("#q-opzioni").replaceChildren(...q.opzioni.map((o) => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = o.testo; b.dataset.k = o.id;
-    b.onclick = () => rispondi(q, o.id); return b;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = o.testo;
+    b.onclick = () => rispondi(q, o); return b;
   }));
   $("#quiz").scrollTop = 0; $("#q-domanda").focus();
 }
-async function rispondi(q, k) {
-  const bot = [...$("#q-opzioni").children]; bot.forEach((b) => (b.disabled = true));
-  let r;
-  try { r = await chiedi("/api/quiz/" + q.id, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ opzione: k }) }); }
-  catch (e) { bot.forEach((b) => (b.disabled = false)); esito(e.message + " Scegli di nuovo la risposta."); return; }
-  if (r.giusta) quiz.punti++;
-  for (const b of bot) { if (+b.dataset.k === r.corretta) b.classList.add("giusta"); else if (+b.dataset.k === k) b.classList.add("sbagliata"); }
-  const s = document.createElement("strong"); s.textContent = r.giusta ? "Giusto. " : "Sbagliato. ";
-  const a = document.createElement("a"); a.href = r.fonte; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Fonte: Wikipedia";
-  esito(s, r.spiegazione + " ", a);
+function rispondi(q, scelta) {
+  if (scelta.giusta) quiz.punti++;
+  [...$("#q-opzioni").children].forEach((b, i) => {
+    b.disabled = true;
+    if (q.opzioni[i].giusta) b.classList.add("giusta"); else if (q.opzioni[i] === scelta) b.classList.add("sbagliata");
+  });
+  const s = document.createElement("strong"); s.textContent = scelta.giusta ? "Giusto. " : "Sbagliato. ";
+  const a = document.createElement("a"); a.href = q.fonte; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Fonte: Wikipedia";
+  esito(s, q.spiegazione + " ", a);
   const ultima = quiz.i === quiz.domande.length - 1;
   bottoneAvanti(ultima ? "Vedi il risultato" : "Prossima domanda", () => { if (ultima) fineQuiz(); else { quiz.i++; mostraDomanda(); } }).focus();
 }
@@ -863,8 +897,9 @@ $("#quiz").addEventListener("click", (e) => { if (e.target === $("#quiz")) $("#q
 function avvisa(m) { const s = $("#avviso"); s.textContent = m; s.hidden = false; clearTimeout(avvisa.x); avvisa.x = setTimeout(() => { s.hidden = true; }, 5000); }
 (async function avvia() {
   try {
-    tappe = await chiedi("/api/tappe");
-    for (const n of tappe) { per.set(n.id, n); n.figli = []; }
+    const crediti = await leggiDati("crediti");
+    tappe = TAPPE;                                    // da dati/tappe.js
+    for (const n of tappe) { per.set(n.id, n); n.figli = []; n.crediti = crediti[n.id]; }
     for (const n of tappe) { n.genitore = per.get(n.genitore) || null; if (n.genitore) n.genitore.figli.push(n); else radice = n; }
     for (const n of tappe) n.seguente = n.figli.find((f) => f.principale) || null;
     meta = per.get("terra");
@@ -878,6 +913,6 @@ function avvisa(m) { const s = $("#avviso"); s.textContent = m; s.hidden = false
     requestAnimationFrame(ciclo);
     $("#caricamento").classList.add("via");
   } catch (e) {
-    $("#caricamento").textContent = "Non riesco a partire: " + e.message + (gl ? " Controlla che app.py sia in esecuzione e ricarica la pagina." : "");
+    $("#caricamento").textContent = "Non riesco a partire: " + e.message + (gl ? " Ricarica la pagina per riprovare." : "");
   }
 })();

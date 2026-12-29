@@ -12,12 +12,13 @@ Uno zoom continuo dal confine dell'universo osservabile alla Terra: 17 tappe e 6
 
 ## Avvio
 
-    pip install -r requirements.txt
-    python app.py
+Il sito è su **https://giovannibolla.github.io/SpaceExploration/**. È fatto solo di HTML, CSS e JavaScript: non c'è niente da installare.
 
-Poi apri http://127.0.0.1:8042 (per un'altra porta: variabile d'ambiente `PORT`).
+Per provarlo sul tuo computer serve un server locale qualsiasi, perché aprendo `index.html` con un doppio clic il browser blocca il caricamento delle immagini. Dalla cartella del progetto, per esempio:
 
-Le immagini sono già in `static/img`. Per riscaricarle: `python scarica_immagini.py`. Per una sola immagine aggiungi il suo nome, per esempio `python scarica_immagini.py cerere`.
+    npx serve
+
+oppure `python -m http.server`, o l'estensione Live Server di VS Code.
 
 ## Comandi
 
@@ -39,14 +40,21 @@ Le immagini sono già in `static/img`. Per riscaricarle: `python scarica_immagin
 
 ## Voci di Wikipedia
 
-Si leggono nel pannello di sinistra. Il server le scarica da it.wikipedia.org la prima volta e le conserva in `_voci/`: senza internet si aprono solo quelle già lette, e le loro immagini potrebbero mancare. Per aggiornarle, cancella la cartella `_voci/`.
+Si leggono nel pannello di sinistra. Il browser le chiede direttamente a it.wikipedia.org, quindi serve internet.
 
 ## Modificare i contenuti
 
-- `dati/tappe.py`: testi, larghezze reali, distanze dalla Terra, posizione dei bersagli
-- `dati/quiz.json`: domande (la prima opzione è quella giusta: il server le mescola)
+- `dati/tappe.js`: testi, larghezze reali, distanze dalla Terra, posizione dei bersagli
+- `dati/quiz.json`: domande (la prima opzione è quella giusta: la pagina le mescola)
 - `dati/immagini.json` e `dati/ritagli.json`: file di Wikimedia Commons e ritagli
 - `dati/crediti.json`: autori e licenze, generato dallo scaricatore
+
+Le immagini sono già in `static/img`. Per aggiungerne o riscaricarle c'è uno script Python, che al sito non serve:
+
+    pip install -r requirements.txt
+    python scarica_immagini.py
+
+Per una sola immagine aggiungi il suo nome, per esempio `python scarica_immagini.py cerere`.
 
 ## Licenza
 

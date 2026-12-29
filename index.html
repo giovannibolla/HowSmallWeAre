@@ -6,7 +6,7 @@
 <title>Viaggio cosmico: dal confine dell'universo alla Terra</title>
 <meta name="description" content="Uno zoom continuo dal confine dell'universo osservabile fino alla Terra.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='none' stroke='%23ffd873' stroke-width='2'/><circle cx='16' cy='16' r='4' fill='%23ffd873'/></svg>">
-<link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}?v={{ v }}">
+<link rel="stylesheet" href="static/stile.css">
 </head>
 <body>
 <canvas id="cielo" aria-hidden="true"></canvas>
@@ -91,6 +91,7 @@
 </dialog>
 
 <noscript>Questa pagina ha bisogno di JavaScript.</noscript>
-<script src="{{ url_for('static', filename='app.js') }}?v={{ v }}"></script>
+<script src="dati/tappe.js"></script>
+<script src="static/app.js"></script>
 </body>
 </html>
