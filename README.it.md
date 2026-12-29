@@ -1,28 +1,60 @@
 # HowSmallWeAre
 
-[English](README.md)
+<p>
+  <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/english-scuro.svg"><img align="right" src="docs/english-chiaro.svg" height="38" alt="English"></picture></a>
+  <a href="https://giovannibolla.github.io/HowSmallWeAre/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/apri-scuro.svg"><img src="docs/apri-chiaro.svg" height="38" alt="Apri HowSmallWeAre"></picture></a>
+</p>
 
 Uno zoom continuo dal confine dell'universo osservabile alla Terra: 17 tappe e 64 deviazioni tra galassie, nebulose, pianeti, lune, sonde e satelliti.
+Le immagini vengono da [Wikimedia Commons](https://commons.wikimedia.org); ogni tappa dice se è una foto, un'illustrazione o una mappa.
 
 ![Il punto di partenza: l'universo osservabile, con gli indicatori delle prossime mete e la barra delle proporzioni](schermate/universo.jpg)
 
-| | |
-|---|---|
-| ![Via Lattea](schermate/via-lattea.jpg)<br>La Via Lattea, 650.000 volte più piccola dell'intero universo | ![Sistema solare esterno](schermate/sistema-solare.jpg)<br>Il Sistema solare esterno, con le sue deviazioni |
-| ![Saturno](schermate/saturno.jpg)<br>Saturno, fotografato dalla sonda Cassini | ![Terra](schermate/terra.jpg)<br>L'arrivo: la Terra, con i satelliti da visitare |
-| ![Quiz](schermate/quiz.jpg)<br>Il quiz, sulla Nebulosa della Carena | ![Voce di Wikipedia](schermate/wikipedia.jpg)<br>La voce di Wikipedia accanto all'immagine |
+## Schermate
+
+**Via Lattea**: 650.000 volte più piccola dell'intero universo. A destra, la barra delle proporzioni.
+
+![La Via Lattea con gli indicatori di Sagittarius A* e del Braccio di Orione](schermate/via-lattea.jpg)
+
+**Sistema solare esterno**: in giallo la prossima tappa, in azzurro le deviazioni.
+
+![Le orbite dei pianeti esterni, con gli indicatori di Giove, Saturno, Urano, Nettuno, Plutone e della fascia di Kuiper](schermate/sistema-solare.jpg)
+
+**Saturno**: una deviazione, fotografata dalla sonda Cassini.
+
+![Saturno con i suoi anelli e le misure in basso a sinistra](schermate/saturno.jpg)
+
+**Terra**: l'arrivo, con l'aurora boreale e i satelliti da visitare.
+
+![La Terra fotografata da Apollo 17, con gli indicatori di Stazione spaziale, Hubble e Sputnik 1](schermate/terra.jpg)
+
+**Quiz**: dieci domande per partita, a partire dal luogo in cui ti trovi.
+
+![Una domanda del quiz sopra la Nebulosa della Carena](schermate/quiz.jpg)
+
+**Voce di Wikipedia**: si legge accanto all'immagine.
+
+![La voce di Saturno aperta nel pannello di sinistra](schermate/wikipedia.jpg)
 
 ## Avvio
 
-Il sito è su **https://giovannibolla.github.io/HowSmallWeAre/**. È fatto solo di HTML, CSS e JavaScript: non c'è niente da installare.
+Il sito è fatto solo di file statici: HTML, CSS e JavaScript. Basta GitHub Pages o un altro spazio web.
 
-Per provarlo sul tuo computer serve un server locale qualsiasi, perché aprendo `index.html` con un doppio clic il browser blocca il caricamento delle immagini. Dalla cartella del progetto, per esempio:
+Sul proprio computer i file vanno serviti in locale (aprendo `index.html` con un doppio clic il browser blocca le immagini), per esempio con Python:
 
-    npx serve
+    python -m http.server 5000
 
-oppure `python -m http.server`, o l'estensione Live Server di VS Code.
+Poi apri <http://localhost:5000>. Le immagini sono incluse; internet serve solo per le voci di Wikipedia.
 
-## Comandi
+### Aggiornare le immagini
+
+Serve Python, solo per questo:
+
+    pip install -r requirements.txt
+    python scarica_immagini.py          # scarica da Wikimedia Commons quelle che mancano
+    python scarica_immagini.py cerere   # elabora una sola immagine
+
+## Uso
 
 | Azione | Mouse e tastiera | Touch |
 |---|---|---|
@@ -34,29 +66,26 @@ oppure `python -m http.server`, o l'estensione Live Server di VS Code.
 | Mostrare la barra dei comandi | avvicina il mouse al fondo; la puntina a destra, o il tasto B, la tiene fissa | è sempre visibile |
 | Mostrare o nascondere gli indicatori | tasto I o interruttore in basso a destra | interruttore |
 
-## Barra delle proporzioni
+**Barra delle proporzioni**
 
 - I numeri indicano la grandezza dell'oggetto osservato, in anni luce e più in basso in chilometri e metri.
 - L'asse va dall'intero universo a un metro: a ogni tacca lo spazio è 10 volte più piccolo. In giallo la strada fatta.
 - Passa il mouse vicino all'asse: si dilata come sotto una lente e mostra i nomi di ciò che è lì. Un clic porta alla meta sottolineata.
 
-## Voci di Wikipedia
+**Quiz**: 71 domande a scelta multipla, con punteggio, spiegazione e link alla fonte.
 
-Si leggono nel pannello di sinistra. Il browser le chiede direttamente a it.wikipedia.org, quindi serve internet.
+## File
 
-## Modificare i contenuti
-
-- `dati/tappe.js`: testi, larghezze reali, distanze dalla Terra, posizione dei bersagli
-- `dati/quiz.json`: domande (la prima opzione è quella giusta: la pagina le mescola)
-- `dati/immagini.json` e `dati/ritagli.json`: file di Wikimedia Commons e ritagli
-- `dati/crediti.json`: autori e licenze, generato dallo scaricatore
-
-Le immagini sono già in `static/img`. Per aggiungerne o riscaricarle c'è uno script Python, che al sito non serve:
-
-    pip install -r requirements.txt
-    python scarica_immagini.py
-
-Per una sola immagine aggiungi il suo nome, per esempio `python scarica_immagini.py cerere`.
+| File | Contenuto |
+|---|---|
+| `index.html`, `static/stile.css` | pagina e stile |
+| `static/app.js` | zoom, interfaccia, quiz e voci di Wikipedia |
+| `static/img/` | immagini delle tappe e miniature |
+| `dati/tappe.js` | testi, larghezze reali, distanze dalla Terra, posizione dei bersagli |
+| `dati/quiz.json` | domande: la prima opzione è quella giusta, la pagina le mescola |
+| `dati/immagini.json`, `dati/ritagli.json` | file di Wikimedia Commons e ritagli |
+| `dati/crediti.json` | autori e licenze, generato da `scarica_immagini.py` |
+| `scarica_immagini.py` | programma Python per aggiornare le immagini; il sito non lo usa |
 
 ## Licenza
 

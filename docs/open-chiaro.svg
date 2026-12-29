@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="223" height="38" viewBox="0 0 223 38" role="img" aria-label="Open HowSmallWeAre">
+  <rect width="223" height="38" rx="6" fill="#05060a"/>
+  <text x="16" y="24.5" textLength="165" lengthAdjust="spacingAndGlyphs" font-family="Bahnschrift,'DIN Alternate','Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" fill="#f5f2ea">Open HowSmallWeAre</text>
+  <path d="M193 19h13M201 14l5 5-5 5" fill="none" stroke="#f5f2ea" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
